@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>インフィニット・ライフ</title>
+  <style>
+    body { font-family: sans-serif; background:#111; color:#eee; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; overflow:hidden; }
+    #game { max-width:700px; padding:20px; background:#222; border-radius:12px; box-shadow:0 0 20px rgba(0,0,0,0.7); position:relative; overflow:hidden; }
+    button { margin:10px 0; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; background:#4caf50; color:white; font-size:16px; transition:0.3s ease; display:block; width:100%; text-align:left; }
+    button:hover { background:#66bb6a; transform:translateX(5px) scale(1.05); }
+    #story { margin-bottom:20px; line-height:1.6; transition:opacity 1s; }
+    .stat { font-size:14px; color:#ccc; margin:5px 0; transition:color 0.5s, transform 0.5s; }
+    #background {
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      z-index:-1;
+      background-size:cover;
+      background-position:center;
+      opacity:0.5;
+      transition: background-image 1s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="background"></div>
+    <h1>インフィニット・ライフ</h1>
+    <div id="stats"></div>
+    <div id="story"></div>
+    <div id="choices"></div>
+  </div>
+
+  <script>
+    const storyEl = document.getElementById('story');
+    const choicesEl = document.getElementById('choices');
+    const statsEl = document.getElementById('stats');
+    const bgEl = document.getElementById('background');
+
+    let state = { renown:0, magic:0, tech:0, wealth:0, generation:1 };
+
+    // ローカル画像を images フォルダに配置
+    const bgImages = [
+      'images/forest.jpg',
+      'images/desert.jpg',
+      'images/city.jpg',
+      'images/ocean.jpg',
+      'images/mountain.jpg'
+    ];
+
+    function getRandomBackground(){
+      return `url(${bgImages[Math.floor(Math.random()*bgImages.length)]})`;
+    }
+
+    function updateStats(highlightKey=null){
+      statsEl.innerHTML = `
+        <div class="stat">世代: ${state.generation}</div>
+        <div class="stat">名声: ${state.renown}</div>
+        <div class="stat">魔力: ${state.magic}</div>
+        <div class="stat">技術: ${state.tech}</div>
+        <div class="stat">富: ${state.wealth}</div>
+      `;
+    }
+
+    function generateWorld(){
+      const worlds = [
+        "天空に浮かぶ島々と、光るドラゴンが支配する世界",
+        "機械仕掛けの都市と、自由を求める反乱軍の世界",
+        "終わりなき砂漠と、オアシスを巡る部族の戦い",
+        "永遠に夜が続く森と、影に潜む古代の神々",
+        "言葉が力になる王国と、沈黙の呪いに苦しむ民",
+        "氷で覆われた大地と、眠れる巨人が横たわる世界",
+        "空を裂く嵐の中で、天空船が覇権を争う世界"
+      ];
+      const events = [
+        "あなたは旅の始まりに立っています。どう動きますか？",
+        "謎めいた存在があなたに近づいてきます。選ぶのは？",
+        "世界の命運を決める選択が迫られています。",
+        "ここでの行動が未来に影響します。どうしますか？",
+        "伝説として語り継がれる瞬間が訪れています。"
+      ];
+      const world = worlds[Math.floor(Math.random()*worlds.length)];
+      const event = events[Math.floor(Math.random()*events.length)];
+      bgEl.style.backgroundImage = getRandomBackground();
+      return `${world}。<br><br>${event}`;
+    }
+
+    function generateChoices(){
+      const options = [
+        {text:"勇気を出して進む", effect:{renown:2}},
+        {text:"しばらく様子を見る", effect:{tech:1}},
+        {text:"不思議な声に従う", effect:{magic:2}},
+        {text:"逆らって行動する", effect:{renown:1, wealth:-1}},
+        {text:"取引を持ちかける", effect:{wealth:2}},
+        {text:"古代の遺物を調べる", effect:{tech:2, magic:1}},
+        {text:"民衆を導く", effect:{renown:3, wealth:1}},
+        {text:"秘密裏に力を試す", effect:{magic:3, renown:-1}}
+      ];
+      return options.sort(()=>Math.random()-0.5).slice(0,3);
+    }
+
+    function applyEffect(effect){
+      Object.keys(effect).forEach(k => state[k]+=effect[k]);
+      state.generation++;
+      updateStats();
+      renderScene();
+    }
+
+    function renderScene(){
+      storyEl.style.opacity = 0;
+      setTimeout(()=>{
+        updateStats();
+        storyEl.innerHTML = generateWorld();
+        storyEl.style.opacity = 1;
+        choicesEl.innerHTML = '';
+        generateChoices().forEach(opt=>{
+          const btn = document.createElement('button');
+          btn.textContent = opt.text;
+          btn.onclick = ()=>applyEffect(opt.effect);
+          choicesEl.appendChild(btn);
+        });
+      },500);
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>
